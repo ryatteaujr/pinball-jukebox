@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111216">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <title>Pinball Jukebox · Robot & Marble Machine</title>
+  <link rel="stylesheet" href="./style.css?v=studio1">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}
+  </script>
+</head>
+<body>
+  <main class="experience">
+    <section class="showcase" aria-label="Interactive robot and Marble Machine jukebox">
+      <div class="cabinet-band dome">
+        <canvas id="viewport" aria-label="Drag to rotate the 3D robot and Marble Machine"></canvas>
+        <div class="dome-glass" aria-hidden="true"></div>
+        <div id="modelStatus" class="model-status" role="status">Loading the robot and Marble Machine…</div>
+      </div>
+      <div class="cabinet-band selector-deck">
+      <div class="song-rack" role="group" aria-label="Choose a song">
+        <button class="song-slot selected" data-song="popcorn" aria-pressed="true"><span class="slot-label"><b>A1</b> <em>Popcorn</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="entertainer" aria-pressed="false"><span class="slot-label"><b>A2</b> <em>The Entertainer</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="imperial" aria-pressed="false"><span class="slot-label"><b>B1</b> <em>The Imperial March</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="pokemon" aria-pressed="false"><span class="slot-label"><b>B2</b> <em>Pokémon Theme</em></span><span class="bulbs"></span></button>
+      </div>
+      </div>
+      <div class="cabinet-band fascia">
+      <div class="front-face">
+        <div class="title-block">
+          <h1>Pinball Jukebox</h1>
+          <p><span id="playStatus">Selected</span> · <span id="nowPlaying">Popcorn</span></p>
+          <small id="sectionLabel" role="status"></small>
+        </div>
+        <div class="transport">
+          <button id="playButton" class="play-button" type="button" aria-label="Play"><span id="playGlyph">▶</span></button>
+          <div class="volume-shell"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="68" aria-label="Volume"></div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
+      </div>
+      </div>
+      <div class="cabinet-band speaker" aria-hidden="true"></div>
+    </section>
+      <details class="cabinet-controls">
+        <summary>3D View &amp; Controls</summary>
+        <div class="cabinet-controls-content">
+          <div class="view-buttons" role="group" aria-label="Camera view">
+            <button data-view="front" class="active" aria-pressed="true">Front</button>
+            <button data-view="side" aria-pressed="false">Side</button>
+            <button data-view="rear" aria-pressed="false">Rear</button>
+          </div>
+          <p>Drag to rotate · Scroll to zoom</p>
+          <p id="songDetails">Popcorn — six-instrument cover from your supplied ZIP.</p>
+          <p>Keyboard: ←/→ songs, Space play/pause, F/S/R views. Xbox: left stick songs, right stick view, A play/pause, X next, Y view, B stop.</p>
+          <p id="gamepadStatus">Controller: waiting</p>
+          <p><a href="./CREDITS.md" style="color:inherit">Model, music &amp; software credits</a></p>
+        </div>
+      </details>
+  </main>
+  <script type="module" src="./app.js?v=cabinet-performer1"></script>
+</body>
+</html>

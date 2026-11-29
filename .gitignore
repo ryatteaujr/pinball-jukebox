@@ -1,0 +1,6 @@
+__pycache__/
+audit/
+references/
+runtime.json
+*.log
+server-error.log
