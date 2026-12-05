@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {JukeboxAudio,SONGS} from './audio.js?v=goodman1';
+import {JukeboxAudio,SONGS} from './audio.js?v=song-order2';
 import {loadBroomEnsemble,broomStageRadius} from './broom-ensemble.js?v=side-grip1';
 import {createPerformanceMotion} from './motion.js?v=astro-crank1';
 import {makePopcornStage,popcornCameraDistance,showScale,deckBottom,closePerformanceLoop,returnStroke} from './popcorn-stage.js';

@@ -9,21 +9,21 @@ From this folder run `python serve.py`. Open the URL printed in the terminal (no
 ## Songs
 
 - **A1 — Popcorn:** 1:23 six-instrument cover. The marble machine and its operator share a burgundy, brass-trimmed turntable sized for the glass dome.
-- **A2 — Sing, Sing, Sing.** Five robots trade places, tap and sweep to Benny Goodman and His Orchestra’s complete 1937 recording (8:41). Their first overhead broom smash lands at 1:00.13.
-- **B1 — Foggy Mountain Breakdown:** 2:42 recording credited to Lester Flatt and Earl Scruggs. Each boot pulls a cable through a rear guide to a lever on the drum axle.
-- **B2 — Linus and Lucy:** Louie and the Yorkie shuffle at center stage to the 0:50 piano, upright bass and guitar arrangement from *A Charlie Brown Christmas*.
+- **A2 — Foggy Mountain Breakdown:** 2:42 recording credited to Lester Flatt and Earl Scruggs. Each boot pulls a cable through a rear guide to a lever on the drum axle.
+- **B1 — Linus and Lucy:** Louie and the Yorkie shuffle at center stage to the 0:50 piano, upright bass and guitar arrangement from *A Charlie Brown Christmas*.
+- **B2 — Sing, Sing, Sing.** Five robots trade places, tap and sweep to Benny Goodman and His Orchestra’s complete 1937 recording (8:41). Their first overhead broom smash lands at 1:00.13.
 
-A1 uses a recording from the user-provided `Pinball_Jukebox_Instrumentals.zip`. B2 switches the dome to a three-robot stage. Its editable Blender scenes are in `models/`. The 1.3-second [reference GIF](https://x.com/i/status/2031911938620342406) supplied the three roles and stage arrangement. The local musical arrangement supplies the timing. To rebuild it, run `python scripts/build_christmas_score.py` and then run Blender in background mode with `--python scripts/build_christmas_players.py`.
+A1 uses a recording from the user-provided `Pinball_Jukebox_Instrumentals.zip`. B1 switches the dome to a three-robot stage. Its editable Blender scenes are in `models/`. The 1.3-second [reference GIF](https://x.com/i/status/2031911938620342406) supplied the three roles and stage arrangement. The local musical arrangement supplies the timing. To rebuild it, run `python scripts/build_christmas_score.py` and then run Blender in background mode with `--python scripts/build_christmas_players.py`.
 
-A2 adapts its sweeping phrases, overhead strike and closing lineup from [STOMP London’s “Brooms”](https://www.youtube.com/watch?v=qxAYTWJ7g8k). Edit the poses in `models/entertainer-brooms.blend`, or regenerate the GLB with Blender in background mode using `--python scripts/build_entertainer_brooms.py`. Run `python scripts/build_goodman_sync.py` to rebuild the timing map from the local Goodman MP3 and the baked choreography cues. The player uses the recording’s clock to follow the changing tempo and joins repeated phrases when the dancers return to matching stage positions.
+B2 adapts its sweeping phrases, overhead strike and closing lineup from [STOMP London’s “Brooms”](https://www.youtube.com/watch?v=qxAYTWJ7g8k). Edit the poses in `models/entertainer-brooms.blend`, or regenerate the GLB with Blender in background mode using `--python scripts/build_entertainer_brooms.py`. Run `python scripts/build_goodman_sync.py` to rebuild the timing map from the local Goodman MP3 and the baked choreography cues. The player uses the recording’s clock to follow the changing tempo and joins repeated phrases when the dancers return to matching stage positions.
 
-A2 uses separate clocks for walking and striking. The walking poses move smoothly between phrase marks. Each entry in `assets/goodman-sync.json`’s `knots` contains the song time, a five-bit dancer mask and the broom lift in model units. A zero mask marks a pulse with no additional strike. The dancers plant their brushes for 95 ms, with solo answers on tight fills and overhead lifts before the big ensemble hits. **3D View & Controls → Broom delay** adjusts the picture for the listener’s sound output. It starts at 45 ms and remembers adjustments in the current browser.
+B2 uses separate clocks for walking and striking. The walking poses move smoothly between phrase marks. Each entry in `assets/goodman-sync.json`’s `knots` contains the song time, a five-bit dancer mask and the broom lift in model units. A zero mask marks a pulse with no additional strike. The dancers plant their brushes for 95 ms, with solo answers on tight fills and overhead lifts before the big ensemble hits. **3D View & Controls → Broom delay** adjusts the picture for the listener’s sound output. It starts at 45 ms and remembers adjustments in the current browser.
 
-The dogs have separate editable dance rigs in `models/christmas-louie.blend` and `models/christmas-yorkie.blend`. To rebuild their GLBs, run Blender in background mode with `--python scripts/build_dancing_dogs.py -- <path-to-Jukebox_Dog_3D_Reference_Pack.zip>`. The script uses the supplied turnarounds for their coats and the B2 score for the choreography.
+The dogs have separate editable dance rigs in `models/christmas-louie.blend` and `models/christmas-yorkie.blend`. To rebuild their GLBs, run Blender in background mode with `--python scripts/build_dancing_dogs.py -- <path-to-Jukebox_Dog_3D_Reference_Pack.zip>`. The script uses the supplied turnarounds for their coats and the B1 score for the choreography.
 
 The first play requires a click, key press, or controller button because browsers gate sound until user interaction. Volume is local. No music is uploaded.
 
-The B1 and B2 musicians share articulated thumb and finger rigs. Run `node scripts/check_musician_contacts.mjs` to check the exported fingertip geometry against the strings and keys, check the forearms and piano bench, and measure the cable endpoints throughout B1.
+The A2 and B1 musicians share articulated thumb and finger rigs. Run `node scripts/check_musician_contacts.mjs` to check the exported fingertip geometry against the strings and keys, check the forearms and piano bench, and measure the cable endpoints throughout A2.
 
 ## Motion
 
@@ -41,7 +41,7 @@ At approximately **7.7 s** in **Popcorn**, the robot pulls the red ball through 
 
 ## Controls
 
-B1 follows the banjo player through traveling steps and pivots timed to the recording. Drag, zoom or use the right stick to take manual control. The editable scene is in `models/foggy-banjo.blend`. To rebuild it, run `python scripts/build_foggy_cues.py` and run Blender with `--python scripts/build_foggy_player.py`. The picking and dance cues are estimated from the mixed recording.
+A2 follows the banjo player through traveling steps and pivots timed to the recording. Drag, zoom or use the right stick to take manual control. The editable scene is in `models/foggy-banjo.blend`. To rebuild it, run `python scripts/build_foggy_cues.py` and run Blender with `--python scripts/build_foggy_player.py`. The picking and dance cues are estimated from the mixed recording.
 
 Drag or touch-drag the dome to rotate; scroll to zoom. Open the small **3D View & Controls** tab on the stage for Front, Side, and Rear buttons and full control instructions. Keyboard: Left/Right switches songs, Space plays or pauses, F/S/R selects a view, Escape stops. Xbox controller: left stick chooses a song, right stick orbits the camera, A plays or pauses, B stops, X advances to the next song, Y cycles views. Gamepad input stops when the page loses focus and resumes after focus returns. The camera and music retain their state after controller disconnect/reconnect.
 

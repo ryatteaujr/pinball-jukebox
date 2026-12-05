@@ -1,15 +1,15 @@
 export const SONGS = [
   {id:'popcorn',code:'A1',title:'Popcorn',kind:'file',fallbackDuration:82.78,
    url:'./assets/audio/Popcorn_Six_Instrument_Cover.mp3'},
-  {id:'entertainer',code:'A2',title:'Sing, Sing, Sing',kind:'file',fallbackDuration:521.493,
-   url:'./assets/audio/Goodman_Sing_Sing_Sing_1937.mp3',subtitle:'Benny Goodman and His Orchestra · 1937',
-   detail:'Five broom dancers follow Gene Krupa’s drums in the original two-part recording.'},
-  {id:'foggy',code:'B1',title:'Foggy Mountain Breakdown',kind:'file',fallbackDuration:162.43,
+  {id:'foggy',code:'A2',title:'Foggy Mountain Breakdown',kind:'file',fallbackDuration:162.43,
    url:'./assets/audio/Foggy_Mountain_Breakdown.mp3',subtitle:'Lester Flatt & Earl Scruggs',
    detail:'Foggy Mountain Breakdown · Lester Flatt & Earl Scruggs · five-string banjo.'},
-  {id:'christmas',code:'B2',title:'Linus and Lucy',kind:'file',fallbackDuration:49.62,
+  {id:'christmas',code:'B1',title:'Linus and Lucy',kind:'file',fallbackDuration:49.62,
    url:'./assets/audio/Linus_and_Lucy_Robot_Trio.mp3',subtitle:'Robot trio with Louie and the Yorkie',
-   detail:'Linus and Lucy · Louie and the Yorkie dance with the piano, bass and guitar trio.'}
+   detail:'Linus and Lucy · Louie and the Yorkie dance with the piano, bass and guitar trio.'},
+  {id:'entertainer',code:'B2',title:'Sing, Sing, Sing',kind:'file',fallbackDuration:521.493,
+   url:'./assets/audio/Goodman_Sing_Sing_Sing_1937.mp3',subtitle:'Benny Goodman and His Orchestra · 1937',
+   detail:'Five broom dancers follow Gene Krupa’s drums in the original two-part recording.'}
 ].map(song=>({subtitle:'Six-instrument cover · local MP3',detail:`${song.title} — six-instrument cover from your supplied ZIP.`,...song}));
 
 export class JukeboxAudio {
