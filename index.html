@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111216">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <title>Pinball Jukebox · Robot & Marble Machine</title>
-  <link rel="stylesheet" href="./style.css?v=studio1">
+  <title>Astro-Matic Jukebox · Robot & Marble Machine</title>
+  <link rel="stylesheet" href="./style.css?v=broom-delay">
   <script type="importmap">
     {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}
   </script>
 </head>
 <body>
   <main class="experience">
-    <section class="showcase" aria-label="Interactive robot and Marble Machine jukebox">
+    <section class="showcase" aria-label="Astro-Matic Jukebox with robot and Marble Machine">
       <div class="cabinet-band dome">
         <canvas id="viewport" aria-label="Drag to rotate the 3D robot and Marble Machine"></canvas>
         <div class="dome-glass" aria-hidden="true"></div>
@@ -22,15 +22,15 @@
       <div class="cabinet-band selector-deck">
       <div class="song-rack" role="group" aria-label="Choose a song">
         <button class="song-slot selected" data-song="popcorn" aria-pressed="true"><span class="slot-label"><b>A1</b> <em>Popcorn</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="entertainer" aria-pressed="false"><span class="slot-label"><b>A2</b> <em>The Entertainer</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="imperial" aria-pressed="false"><span class="slot-label"><b>B1</b> <em>The Imperial March</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="pokemon" aria-pressed="false"><span class="slot-label"><b>B2</b> <em>Pokémon Theme</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="entertainer" aria-pressed="false"><span class="slot-label"><b>A2</b> <em>Sing, Sing, Sing</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="foggy" aria-pressed="false"><span class="slot-label"><b>B1</b> <em>Foggy Mountain Breakdown</em></span><span class="bulbs"></span></button>
+        <button class="song-slot" data-song="christmas" aria-pressed="false"><span class="slot-label"><b>B2</b> <em>Linus and Lucy</em></span><span class="bulbs"></span></button>
       </div>
       </div>
       <div class="cabinet-band fascia">
       <div class="front-face">
         <div class="title-block">
-          <h1>Pinball Jukebox</h1>
+          <h1>Astro-Matic Jukebox</h1>
           <p><span id="playStatus">Selected</span> · <span id="nowPlaying">Popcorn</span></p>
           <small id="sectionLabel" role="status"></small>
         </div>
@@ -52,13 +52,19 @@
             <button data-view="rear" aria-pressed="false">Rear</button>
           </div>
           <p>Drag to rotate · Scroll to zoom</p>
+          <label id="broomTiming" hidden>Broom delay <output id="broomDelayValue">45 ms</output>
+            <input type="range" id="broomDelay" min="-200" max="500" value="45" step="5" aria-label="Broom animation delay in milliseconds">
+            <small>Increase if the brooms land before you hear the drums.</small>
+          </label>
           <p id="songDetails">Popcorn — six-instrument cover from your supplied ZIP.</p>
           <p>Keyboard: ←/→ songs, Space play/pause, F/S/R views. Xbox: left stick songs, right stick view, A play/pause, X next, Y view, B stop.</p>
           <p id="gamepadStatus">Controller: waiting</p>
+          <div class="view-buttons"><button id="cameraTour" type="button">Resume movie tour</button></div>
+          <p>B1 follows the banjo player across the stage. Drag or choose a view to take control.</p>
           <p><a href="./CREDITS.md" style="color:inherit">Model, music &amp; software credits</a></p>
         </div>
       </details>
   </main>
-  <script type="module" src="./app.js?v=cabinet-performer1"></script>
+  <script type="module" src="./app.js?v=astro-crank1"></script>
 </body>
 </html>

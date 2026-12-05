@@ -1,18 +1,22 @@
-// Only the recordings supplied in Pinball_Jukebox_Instrumentals.zip appear here.
 export const SONGS = [
   {id:'popcorn',code:'A1',title:'Popcorn',kind:'file',fallbackDuration:82.78,
    url:'./assets/audio/Popcorn_Six_Instrument_Cover.mp3'},
-  {id:'entertainer',code:'A2',title:'The Entertainer',kind:'file',fallbackDuration:80.35,
-   url:'./assets/audio/The_Entertainer_Six_Instrument_Cover.mp3'},
-  {id:'imperial',code:'B1',title:'The Imperial March',kind:'file',fallbackDuration:72.44,
-   url:'./assets/audio/The_Imperial_March_Six_Instrument_Cover.mp3'},
-  {id:'pokemon',code:'B2',title:'Pokémon Theme',kind:'file',fallbackDuration:58.49,
-   url:'./assets/audio/Pokemon_Theme_Six_Instrument_Cover.mp3'}
-].map(song=>({...song,subtitle:'Six-instrument cover · local MP3',detail:`${song.title} — six-instrument cover from your supplied ZIP.`}));
+  {id:'entertainer',code:'A2',title:'Sing, Sing, Sing',kind:'file',fallbackDuration:521.493,
+   url:'./assets/audio/Goodman_Sing_Sing_Sing_1937.mp3',subtitle:'Benny Goodman and His Orchestra · 1937',
+   detail:'Five broom dancers follow Gene Krupa’s drums in the original two-part recording.'},
+  {id:'foggy',code:'B1',title:'Foggy Mountain Breakdown',kind:'file',fallbackDuration:162.43,
+   url:'./assets/audio/Foggy_Mountain_Breakdown.mp3',subtitle:'Lester Flatt & Earl Scruggs',
+   detail:'Foggy Mountain Breakdown · Lester Flatt & Earl Scruggs · five-string banjo.'},
+  {id:'christmas',code:'B2',title:'Linus and Lucy',kind:'file',fallbackDuration:49.62,
+   url:'./assets/audio/Linus_and_Lucy_Robot_Trio.mp3',subtitle:'Robot trio with Louie and the Yorkie',
+   detail:'Linus and Lucy · Louie and the Yorkie dance with the piano, bass and guitar trio.'}
+].map(song=>({subtitle:'Six-instrument cover · local MP3',detail:`${song.title} — six-instrument cover from your supplied ZIP.`,...song}));
 
 export class JukeboxAudio {
-  constructor(onChange=()=>{}) {
+  constructor(onChange=()=>{},beforePlay=()=>null) {
     this.onChange=onChange;
+    this.beforePlay=beforePlay;
+    this.starting=null;
     this.song=SONGS[0];
     this.playing=false;
     this.volume=.68;
@@ -32,7 +36,8 @@ export class JukeboxAudio {
   select(id){
     const next=SONGS.find(song=>song.id===id);
     if(!next)return;
-    const resume=this.playing;
+    const resume=this.playing||Boolean(this.starting);
+    this.starting=null;
     this.element.pause();
     this.playing=false;
     this.song=next;
@@ -44,13 +49,25 @@ export class JukeboxAudio {
     if(resume)this.play();
   }
   async play(){
-    if(this.playing)return;
+    if(this.playing||this.starting)return;
+    const request={};
+    this.starting=request;
     this.error='';
-    try{await this.element.play();this.playing=true}
-    catch(error){this.error=`Audio could not start: ${error.message}`}
-    this.onChange();
+    try{
+      const ready=this.beforePlay(this.song);
+      if(ready){
+        this.onChange();
+        if(!await ready||this.starting!==request)return;
+      }
+      await this.element.play();
+      if(this.starting===request)this.playing=true;
+    }catch(error){
+      if(this.starting===request)this.error=`Audio could not start: ${error.message}`;
+    }finally{
+      if(this.starting===request){this.starting=null;this.onChange()}
+    }
   }
-  pause(){this.element.pause();this.playing=false;this.onChange()}
-  stop(){this.element.pause();this.element.currentTime=0;this.playing=false;this.onChange()}
-  toggle(){return this.playing?this.pause():this.play()}
+  pause(){this.starting=null;this.element.pause();this.playing=false;this.onChange()}
+  stop(){this.element.currentTime=0;this.pause()}
+  toggle(){return this.playing||this.starting?this.pause():this.play()}
 }

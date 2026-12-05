@@ -161,7 +161,7 @@ export function makeLanePlayer(machine,hammers,cues) {
         else hi=mid;
       }
       while(lane.spheres.length<stock)lane.ball();
-      let hit=0,kicker=0;
+      let hit=0,kicker=0,windup=0,rebound=0,ring=0;
       lane.spheres.forEach((ball,slot)=>{
         ball.visible=slot<stock;
         if(!ball.visible)return;
@@ -173,6 +173,16 @@ export function makeLanePlayer(machine,hammers,cues) {
           return;
         }
         const d=time-event.t;
+        if(id==='popcorn'){
+          // The mallet lifts as the marble approaches, recoils on its spring
+          // and lets the struck bar ring after the linkage releases.
+          const before=clamp((d+.13)/.11);
+          windup=Math.max(windup,Math.sin(Math.PI*before)**2);
+          if(d>=0){
+            rebound=Math.max(rebound,Math.exp(-23*d)*Math.sin(Math.PI*clamp(d/.13)));
+            ring+=Math.exp(-24*d)*Math.sin(2*Math.PI*19*d);
+          }
+        }
         const press=d<0?ease(clamp((d+.04)/.04)):1-ease(clamp(d/(event.reset*.45)));
         const kick=d<0?0:Math.max(0,1-Math.abs(d/event.reset-.5)*2);
         const angle=.48*press-.49*kick;
@@ -183,9 +193,9 @@ export function makeLanePlayer(machine,hammers,cues) {
       lane.hinge.rotation.x=kicker;
       lane.spring.scale.y=.047-.034*Math.sin(kicker);
       const h=lane.hammer;
-      h.pivot.rotation.x=-.34*(1-hit);
-      h.bar.position.y=h.baseY-.006*hit;
-      h.bar.material.emissiveIntensity=.38*hit;
+      h.pivot.rotation.x=-.34*(1-hit)-.16*windup-.14*rebound;
+      h.bar.position.y=h.baseY-.006*hit-.003*ring;
+      h.bar.material.emissiveIntensity=(id==='popcorn'?.12:.38)*hit;
       const pin=v(-.168,.102).applyAxisAngle(new T.Vector3(1,0,0),h.pivot.rotation.x).add(v(2.14,.49));
       const plate=v(.008,.034).applyAxisAngle(new T.Vector3(1,0,0),kicker).add(lane.hinge.position);
       pin.x=.008; plate.x=.018;

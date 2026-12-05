@@ -162,6 +162,9 @@ button:focus-visible, summary:focus-visible, input:focus-visible {
   padding: 14px; background: #242421fa; box-shadow: 0 8px 25px #0008;
 }
 .cabinet-controls-content p { margin: 11px 0 0; }
+#broomTiming:not([hidden]) { display: block; margin-top: 12px; }
+#broomTiming output { font-variant-numeric: tabular-nums; }
+#broomDelay { display: block; width: 100%; margin: 6px 0; }
 .view-buttons { display: flex; gap: 6px; }
 .view-buttons button { padding: 7px 13px; border: 1px solid #726958; border-radius: 5px; background: #302e29; color: inherit; }
 .view-buttons .active { color: #ffe0a6; border-color: #d7b67b; }

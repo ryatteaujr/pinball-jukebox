@@ -32,6 +32,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 url = f"http://127.0.0.1:{port}/"
 (ROOT / "runtime.json").write_text(json.dumps({"url": url, "port": port}, indent=2) + "\n")
-print(f"Pinball Jukebox: {url}", flush=True)
+print(f"Astro-Matic Jukebox: {url}", flush=True)
 with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
     server.serve_forever()

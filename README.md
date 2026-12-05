@@ -1,4 +1,4 @@
-# Pinball Jukebox
+# Astro-Matic Jukebox
 
 A local, full-screen jukebox built from the editable Wintergatan Marble Machine v07 and Optimus performer v03. The glass dome, burgundy enamel, nickel grille, and feet share a single studio-style cabinet image. The robot and machine render live inside the dome. The four song selectors and playback controls fit into the cabinet. Open **3D View & Controls** for the camera views and input guide. The cabinet generation prompt is in `references/cabinet-art-direction.md`.
 
@@ -8,18 +8,26 @@ From this folder run `python serve.py`. Open the URL printed in the terminal (no
 
 ## Songs
 
-- **A1 — Popcorn:** 1:23 six-instrument cover MP3.
-- **A2 — The Entertainer:** 1:20 six-instrument cover MP3.
-- **B1 — The Imperial March:** 1:12 six-instrument cover MP3.
-- **B2 — Pokémon Theme:** 0:58 six-instrument cover MP3.
+- **A1 — Popcorn:** 1:23 six-instrument cover. The marble machine and its operator share a burgundy, brass-trimmed turntable sized for the glass dome.
+- **A2 — Sing, Sing, Sing.** Five robots trade places, tap and sweep to Benny Goodman and His Orchestra’s complete 1937 recording (8:41). Their first overhead broom smash lands at 1:00.13.
+- **B1 — Foggy Mountain Breakdown:** 2:42 recording credited to Lester Flatt and Earl Scruggs. Each boot pulls a cable through a rear guide to a lever on the drum axle.
+- **B2 — Linus and Lucy:** Louie and the Yorkie shuffle at center stage to the 0:50 piano, upright bass and guitar arrangement from *A Charlie Brown Christmas*.
 
-These are the four recordings in the user-provided `Pinball_Jukebox_Instrumentals.zip`. The previous Jump in the Line, Silver Cascade, and Tilt & Tempo selections are removed from the catalog.
+A1 uses a recording from the user-provided `Pinball_Jukebox_Instrumentals.zip`. B2 switches the dome to a three-robot stage. Its editable Blender scenes are in `models/`. The 1.3-second [reference GIF](https://x.com/i/status/2031911938620342406) supplied the three roles and stage arrangement. The local musical arrangement supplies the timing. To rebuild it, run `python scripts/build_christmas_score.py` and then run Blender in background mode with `--python scripts/build_christmas_players.py`.
+
+A2 adapts its sweeping phrases, overhead strike and closing lineup from [STOMP London’s “Brooms”](https://www.youtube.com/watch?v=qxAYTWJ7g8k). Edit the poses in `models/entertainer-brooms.blend`, or regenerate the GLB with Blender in background mode using `--python scripts/build_entertainer_brooms.py`. Run `python scripts/build_goodman_sync.py` to rebuild the timing map from the local Goodman MP3 and the baked choreography cues. The player uses the recording’s clock to follow the changing tempo and joins repeated phrases when the dancers return to matching stage positions.
+
+A2 uses separate clocks for walking and striking. The walking poses move smoothly between phrase marks. Each entry in `assets/goodman-sync.json`’s `knots` contains the song time, a five-bit dancer mask and the broom lift in model units. A zero mask marks a pulse with no additional strike. The dancers plant their brushes for 95 ms, with solo answers on tight fills and overhead lifts before the big ensemble hits. **3D View & Controls → Broom delay** adjusts the picture for the listener’s sound output. It starts at 45 ms and remembers adjustments in the current browser.
+
+The dogs have separate editable dance rigs in `models/christmas-louie.blend` and `models/christmas-yorkie.blend`. To rebuild their GLBs, run Blender in background mode with `--python scripts/build_dancing_dogs.py -- <path-to-Jukebox_Dog_3D_Reference_Pack.zip>`. The script uses the supplied turnarounds for their coats and the B2 score for the choreography.
 
 The first play requires a click, key press, or controller button because browsers gate sound until user interaction. Volume is local. No music is uploaded.
 
+The B1 and B2 musicians share articulated thumb and finger rigs. Run `node scripts/check_musician_contacts.mjs` to check the exported fingertip geometry against the strings and keys, check the forearms and piano bench, and measure the cable endpoints throughout B1.
+
 ## Motion
 
-While a song plays, eight machine assemblies rotate around their modeled axles: the exposed front drive and reduction gears, rear-left wheel, right flywheel with its blue rim, lower pulley, and two pinned drum bands. The robot keeps its original hand and crank animation, stands with its feet closer together, nods and sways slightly, and taps its outer foot on the song's beat. Motion freezes when playback pauses.
+During Popcorn, eight machine assemblies rotate around their modeled axles, including the exposed front drive and reduction gears, rear-left wheel, right flywheel with its blue rim, lower pulley, and two pinned drum bands. The operator leans with the crank and taps its outer foot on the beat. Its head turns from the song wheels toward the audience at phrase starts. Motion freezes when playback pauses.
 
 Thirteen separate web hammers swing down to the thirteen blue note bars at cue times derived from the local MP3s. `assets/motion-cues.json` contains 1,189 timed attacks across the four songs. Regenerate it with `python scripts/build_motion_cues.py` using local Python packages `numpy` and `scipy` plus `../Tools/FFmpeg/ffmpeg.exe`.
 
@@ -29,9 +37,11 @@ Each marble drops through its catch funnel onto a shared sloping rail. A passing
 
 ### Electronic-entry lever
 
-**Popcorn** and **Pokémon Theme** trigger the red lever at their electronic entries, approximately **7.7 s** and **3.4 s**. Once the lever is down, the entire display rotates like a Lazy Susan, one revolution every 18 seconds for the rest of the song. The robot keeps playing as the machine, lever and marble paths turn with it under the stationary glass. Pausing holds the display angle and seeking restores the angle for that song time. The Entertainer and The Imperial March keep the display at its starting angle.
+At approximately **7.7 s** in **Popcorn**, the robot pulls the red ball through a fixed arc on a bracket attached to the machine. The turntable swings about 34 degrees each way over 18 seconds. The right hand turns the chest-height crank once every two beats. A roller chain drives the lower pulley, and an inboard belt reduces the flywheel speed three to one at the shared song-wheel shaft. Per eight-beat phrase the crank makes four turns, the flywheel makes three, and the two pinned song wheels each make one. The left hand holds the clutch throughout and nudges it at phrase starts. The hammers recoil, the struck bars vibrate briefly, and the operator taps its heel with the toe planted. The mechanism and platter follow the audio clock through pauses and seeks.
 
 ## Controls
+
+B1 follows the banjo player through traveling steps and pivots timed to the recording. Drag, zoom or use the right stick to take manual control. The editable scene is in `models/foggy-banjo.blend`. To rebuild it, run `python scripts/build_foggy_cues.py` and run Blender with `--python scripts/build_foggy_player.py`. The picking and dance cues are estimated from the mixed recording.
 
 Drag or touch-drag the dome to rotate; scroll to zoom. Open the small **3D View & Controls** tab on the stage for Front, Side, and Rear buttons and full control instructions. Keyboard: Left/Right switches songs, Space plays or pauses, F/S/R selects a view, Escape stops. Xbox controller: left stick chooses a song, right stick orbits the camera, A plays or pauses, B stops, X advances to the next song, Y cycles views. Gamepad input stops when the page loses focus and resumes after focus returns. The camera and music retain their state after controller disconnect/reconnect.
 
