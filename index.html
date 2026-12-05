@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111216">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>Astro-Matic Jukebox · Robot & Marble Machine</title>
-  <link rel="stylesheet" href="./style.css?v=broom-delay">
+  <link rel="stylesheet" href="./style.css?v=credits1">
   <script type="importmap">
     {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}
   </script>
@@ -38,11 +38,15 @@
           <button id="playButton" class="play-button" type="button" aria-label="Play"><span id="playGlyph">▶</span></button>
           <div class="volume-shell"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="68" aria-label="Volume"></div>
         </div>
-        <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
+        <div class="timeline">
+          <div class="seek-track"><input type="range" id="seek" aria-label="Seek" min="0" max="1000" step="1" value="0"><span id="seekHint" hidden></span></div>
+          <span id="timeReadout"></span>
+        </div>
       </div>
       </div>
       <div class="cabinet-band speaker" aria-hidden="true"></div>
     </section>
+      <a class="cabinet-credits" href="./credits.html">Credits</a>
       <details class="cabinet-controls">
         <summary>3D View &amp; Controls</summary>
         <div class="cabinet-controls-content">
@@ -61,10 +65,11 @@
           <p id="gamepadStatus">Controller: waiting</p>
           <div class="view-buttons"><button id="cameraTour" type="button">Resume movie tour</button></div>
           <p>A2 follows the banjo player across the stage. Drag or choose a view to take control.</p>
-          <p><a href="./CREDITS.md" style="color:inherit">Model, music &amp; software credits</a></p>
+          <p><a href="./credits.html" style="color:inherit">Model, music &amp; software credits</a></p>
+          <p><a href="./share/instagram/Astro-Matic-Instagram-Reel.mp4" style="color:inherit">Watch the 18-second jukebox teaser</a></p>
         </div>
       </details>
   </main>
-  <script type="module" src="./app.js?v=song-order2"></script>
+  <script type="module" src="./app.js?v=paired-pads2"></script>
 </body>
 </html>

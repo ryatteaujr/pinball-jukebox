@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const indicatorColor = '#ffd39a';
 
 // Local studio reflections keep the nickel and enamel legible as the platter turns.
-function studioReflection() {
+export function studioReflection() {
   const panel = document.createElement('canvas');
   panel.width = 256;
   panel.height = 128;

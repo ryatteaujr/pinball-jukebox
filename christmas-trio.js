@@ -11,7 +11,7 @@ export async function loadChristmasTrio(load) {
     ['louie',.445,.069,1.08,-.09]
   ];
   const models=await Promise.all(positions.map(([role])=>{
-    const revision=(role==='louie' || role==='yorkie')?'?v=duet-cha-cha2':'?v=playing-contacts1';
+    const revision=(role==='louie' || role==='yorkie')?'?v=dog-nod1':'?v=playing-contacts1';
     return load('./assets/christmas-'+role+'.glb'+revision);
   }));
   const clocks=[];
@@ -54,9 +54,11 @@ export async function loadChristmasTrio(load) {
   return {group,at(time){
     if(time===previous)return;
     for(const {mixer,actions} of clocks){
-      // Re-enable clamped actions when seeking back from the end.
-      if(time<previous)actions.forEach(action=>{action.paused=false;action.enabled=true});
-      mixer.setTime(time);
+      for(const action of actions){
+        action.paused=true;
+        action.time=Math.min(time,action.getClip().duration);
+      }
+      mixer.update(0);
     }
     previous=time;
   }};

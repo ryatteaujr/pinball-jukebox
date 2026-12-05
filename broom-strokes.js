@@ -39,7 +39,7 @@ function strokeHeight(cues,time){
 }
 
 // Two rigid links preserve limb lengths while a foot plants or a palm grips.
-function limbSolver(root,middle,end){
+export function limbSolver(root,middle,end){
   const origin=new THREE.Vector3(),joint=origin.clone(),tip=origin.clone(),target=origin.clone();
   const axis=origin.clone(),bend=origin.clone(),wantedJoint=origin.clone(),from=origin.clone(),to=origin.clone();
   const delta=new THREE.Quaternion(),parent=delta.clone(),world=delta.clone(),rotation=delta.clone();

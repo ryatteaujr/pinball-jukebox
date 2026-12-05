@@ -141,7 +141,7 @@ function ballPose(ball,delta,event,kicker) {
   ball.rotation.x=angle;
 }
 
-export function makeLanePlayer(machine,hammers,cues) {
+export function makeLanePlayer(machine,hammers,cues,machineSong='popcorn') {
   const lanes=hammers.map((h,i)=>makeLane(machine,h,i));
   const xs=lanes.map(lane=>lane.root.position.x);
   const route=buildReturn(machine,xs);
@@ -173,7 +173,7 @@ export function makeLanePlayer(machine,hammers,cues) {
           return;
         }
         const d=time-event.t;
-        if(id==='popcorn'){
+        if(id===machineSong){
           // The mallet lifts as the marble approaches, recoils on its spring
           // and lets the struck bar ring after the linkage releases.
           const before=clamp((d+.13)/.11);
@@ -195,7 +195,7 @@ export function makeLanePlayer(machine,hammers,cues) {
       const h=lane.hammer;
       h.pivot.rotation.x=-.34*(1-hit)-.16*windup-.14*rebound;
       h.bar.position.y=h.baseY-.006*hit-.003*ring;
-      h.bar.material.emissiveIntensity=(id==='popcorn'?.12:.38)*hit;
+      h.bar.material.emissiveIntensity=(id===machineSong?.12:.38)*hit;
       const pin=v(-.168,.102).applyAxisAngle(new T.Vector3(1,0,0),h.pivot.rotation.x).add(v(2.14,.49));
       const plate=v(.008,.034).applyAxisAngle(new T.Vector3(1,0,0),kicker).add(lane.hinge.position);
       pin.x=.008; plate.x=.018;

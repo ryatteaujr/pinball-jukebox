@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Golden Bob dancer preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#27232a;color:#fff;font:16px system-ui}canvas{display:block;width:100vw;height:calc(100vh - 112px)}label{display:flex;gap:1rem;align-items:center;padding:1rem}input{flex:1}nav{display:flex;gap:.5rem;padding:0 1rem 1rem}nav[hidden]{display:none}button{background:#651729;color:#fff;border:1px solid #b8955c;border-radius:.4rem;padding:.35rem .8rem;cursor:pointer}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<canvas id="scene"></canvas><label>Beam-in, dance, beam-out <input id="time" type="range" min="-6.4" max="23.4" step="0.01" value="8.75"><output id="stamp">8.75 s</output></label>
+<nav id="views" hidden aria-label="Turnaround views"><button data-view="front">Front</button><button data-view="right">Right profile</button><button data-view="back">Back</button><button data-view="quarter">Three-quarter</button></nav>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {loadBroomEnsemble} from './broom-ensemble.js?v=paired-pads2';
+const canvas=document.querySelector('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xaaa1a0);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.45,6.8);camera.lookAt(0,1.05,0);
+scene.add(new THREE.HemisphereLight(0xfff2db,0x665978,2.5));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-3,6,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xe8d2ff,2);rim.position.set(3,4,-3);scene.add(rim);
+const cast=await loadBroomEnsemble(url=>new GLTFLoader().loadAsync(url));scene.add(cast.group);
+const input=document.querySelector('#time'),stamp=document.querySelector('#stamp');
+const turnaround=new URLSearchParams(location.search).has('turnaround');
+const viewPositions={front:[0,1.1,4.7],right:[3.35,1.1,1.36],
+  back:[0,1.1,-2.0],quarter:[2.35,1.18,3.72]};
+function view(name){camera.position.set(...viewPositions[name]);camera.lookAt(0,1.05,1.36);draw();}
+if(turnaround){
+  input.value='0';document.querySelector('#views').hidden=false;
+  for(let i=1;i<=5;i++)cast.group.getObjectByName('Broom_player_'+i).visible=false;
+  cast.group.getObjectByName('Broom ensemble stage').visible=false;
+  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>view(button.dataset.view)));
+  view('front');
+}
+function draw(){const value=Number(input.value);stamp.value=value.toFixed(2)+' s';
+  cast.at(47.79+value);
+  if(turnaround){
+    for(const side of ['Left','Right'])cast.group.getObjectByName(side+' transporter pad').visible=false;
+  }
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
+input.addEventListener('input',draw);draw();
+</script></html>

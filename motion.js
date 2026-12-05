@@ -1,11 +1,11 @@
 import {buildCrankDrive} from './popcorn-drive.js';
-import {makeLanePlayer} from './note-lanes.js?v=popcorn-strikes1';
+import {makeLanePlayer} from './note-lanes.js?v=machine-song1';
 import {imperialEntry} from './cinematic-tour.js';
 import {deckTop} from './popcorn-stage.js';
 // Procedural web performance layered over the two independent Blender GLBs.
 // Cues are derived locally from the four supplied MP3s by scripts/build_motion_cues.py.
 
-export function createPerformanceMotion(THREE, machine, robot, cueData, lever, leverTip, leverShaft, platter) {
+export function createPerformanceMotion(THREE, machine, robot, cueData, lever, leverTip, leverShaft, platter, machineSong='popcorn') {
   const rotors=[];
   const parts=machine.children;
   function addRotor(name, center, axis, speed, match) {
@@ -157,7 +157,7 @@ export function createPerformanceMotion(THREE, machine, robot, cueData, lever, l
     bone[kind][axis]+=amount;
     offsets.push([bone,kind,axis,amount]);
   }
-  const lanePlayer=makeLanePlayer(machine,hammers,cueData.songs);
+  const lanePlayer=makeLanePlayer(machine,hammers,cueData.songs,machineSong);
   const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t)};
   const vector=()=>new THREE.Vector3();
   function aimJoint(joint,child,targetWorld,weight) {
@@ -244,7 +244,7 @@ export function createPerformanceMotion(THREE, machine, robot, cueData, lever, l
   function updateTechnoLever(songId,time,phraseAngle) {
     const entry=songId==='imperial' ? imperialEntry : cueData.electronicEntry?.[songId];
     lever.rotation.z=0;
-    if(entry===undefined) {
+    if(entry===undefined && songId!==machineSong) {
       leverShaft.scale.y=1;
       leverShaft.position.set(.03,.33,0);
       leverTip.position.set(.06,.67,0);
@@ -252,8 +252,8 @@ export function createPerformanceMotion(THREE, machine, robot, cueData, lever, l
       return;
     }
     const reachStart=entry-1.35,gripTime=entry-.18;
-    const pull=smooth((time-entry)/.58);
-    const hinged=songId==='popcorn';
+    const pull=entry===undefined?0:smooth((time-entry)/.58);
+    const hinged=songId===machineSong;
     if(hinged)lever.rotation.z=.81*pull+.06*Math.pow((1+Math.cos(phraseAngle))/2,18);
     const stretch=hinged?1:1-.58*pull;
     leverShaft.scale.y=stretch;
@@ -286,7 +286,7 @@ export function createPerformanceMotion(THREE, machine, robot, cueData, lever, l
     technoState={songId,entry,reach,pull,grip,handToGrip};
   }
   function update({dt,active,time,songId,runoff=0}) {
-    const popcorn=songId==='popcorn';
+    const popcorn=songId===machineSong;
     if(active&&!popcorn)driveTime+=dt;
     const [beat,origin]=cueData.beats?.[songId]||[.5,0];
     const phase=2*Math.PI*(time-origin)/beat;

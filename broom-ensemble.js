@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {cueAt,makeBroomStrokes} from './broom-strokes.js?v=side-grip1';
 import {makePopcornStage,deckBottom,deckTop,deckRadius} from './popcorn-stage.js';
+import {makeSwingDancer} from './swing-dancer.js?v=paired-pads2';
 
 const castScale=.85, stageWidth=1.74;
 export const broomStageRadius=deckRadius*stageWidth*castScale;
@@ -21,8 +22,10 @@ function walkPose(section,time){
 }
 
 export async function loadBroomEnsemble(load) {
-  const [{scene:cast,animations},{knots,formation}]=await Promise.all([
-    load('./assets/entertainer-brooms.glb?v=broom-exchanges3'),loadTiming()
+  const [{scene:cast,animations},{knots,formation,smashes},danceMotion]=await Promise.all([
+    load('./assets/entertainer-brooms.glb?v=broom-exchanges3'),loadTiming(),
+    fetch(new URL('./assets/swing-dancer-motion.json?v=swing-dancer21',import.meta.url))
+      .then(response=>{if(!response.ok)throw new Error('Could not load the swing dancer motion');return response.json()})
   ]);
   const group=new THREE.Group();
   group.name='STOMP London · broom ensemble';
@@ -39,6 +42,7 @@ export async function loadBroomEnsemble(load) {
     if(part.isSkinnedMesh)part.frustumCulled=false;
   });
   group.add(stage,cast);
+  const dancer=makeSwingDancer(cast,danceMotion);
   const mixer=new THREE.AnimationMixer(cast);
   function poseAction(clip){
     const action=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1).play();
@@ -56,13 +60,15 @@ export async function loadBroomEnsemble(load) {
     mixer.update(0);
   });
   const starts=formation.map(section=>section[0]);
+  const finalPose=smashes[1]+.095;
   let previous=-1;
   return {group,at(time){
-    if(time===previous)return;
+    const pictureTime=Math.min(time,finalPose);
+    if(pictureTime===previous)return;
     strokes.restore();
-    const i=Math.max(0,cueAt(starts,time)), start=starts[i][0];
-    const walk=walkPose(formation[i],time);
-    const elapsed=time-start;
+    const i=Math.max(0,cueAt(starts,pictureTime)), start=starts[i][0];
+    const walk=walkPose(formation[i],pictureTime);
+    const elapsed=pictureTime-start;
     const blend=i===0?1:THREE.MathUtils.smoothstep(elapsed,0,.28);
     for(const [main,tail] of pairs){
       main.time=walk;
@@ -74,7 +80,8 @@ export async function loadBroomEnsemble(load) {
       }
     }
     mixer.update(0);
-    strokes.at(time,walk);
-    previous=time;
+    strokes.at(pictureTime,walk);
+    dancer.at(pictureTime);
+    previous=pictureTime;
   }};
 }

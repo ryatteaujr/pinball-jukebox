@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#37151b"><title>Credits · Astro-Matic Jukebox</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./credits.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#credits">Skip to credits</a>
+<header class="mast"><a class="wordmark" href="https://astromaticjukebox.com/">Astro-Matic <i>Jukebox</i></a>
+<nav aria-label="Site"><a href="https://astromaticjukebox.com/">Main jukebox</a><a href="./credits.html" aria-current="page">Credits</a></nav></header>
+<main id="credits">
+<div class="sleeve"><div class="spread">
+<div class="dedication"><h1>{{title}}</h1><div class="byline">{{byline}}</div>{{dedication}}</div>
+<section class="theatre" aria-labelledby="archive-title">
+<header><div><span class="caption">Marble Machine performance</span><h2 id="archive-title">The Entertainer</h2></div><span class="record" aria-hidden="true"></span></header>
+<div class="screen"><video controls playsinline preload="none" poster="./assets/entertainer-marble-machine-poster.jpg" src="./assets/entertainer-marble-machine.mp4" aria-label="The Entertainer performed on the Popcorn Marble Machine"></video>
+<div id="live" hidden><canvas tabindex="0" aria-label="The Entertainer Marble Machine and robot. Drag or use arrow keys to orbit the stage."></canvas><p role="status" id="stageStatus"></p></div></div>
+<div class="mode" aria-label="Performance view"><button type="button" data-mode="film" aria-pressed="true">Performance film <small>1:20</small></button><button type="button" data-mode="model" aria-pressed="false">Interactive stage</button></div>
+<div id="modelTransport" hidden><audio controls preload="none" aria-label="The Entertainer six-instrument cover"></audio><button type="button" id="front">Front view</button><details><summary>Model controls</summary><p>Drag or use the arrow keys to orbit. Xbox left stick pans, right stick orbits, A plays or pauses, and Y restores the front view.</p></details></div>
+<p class="archive-note">The robot from <i>Popcorn</i> turns the crank for Scott Joplin’s rag. Watch the marbles drop onto the blue note bars in time with the six-instrument recording.</p>
+<p class="model-credit">Robot rig adapted from <a href="https://sketchfab.com/3d-models/tesla-optimus-2fab5d31927f43729a99a6e8eaf1c7f5"><i>Tesla optimus</i> by Mechamaner.V</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<div class="model-downloads"><a class="download" href="./assets/marble-machine-v07.glb" download>Marble Machine (GLB)</a> · <a class="download" href="./assets/optimus-performer-v03.glb" download>Robot performer (GLB)</a></div>
+</section></div></div>
+<div class="book"><aside><nav aria-label="Credits sections">{{nav}}</nav></aside><div class="notes">{{chapters}}</div></div>
+</main><footer><a href="https://astromaticjukebox.com/">← Back to the jukebox</a><a href="#credits">Back to top ↑</a></footer>
+<script type="module" src="./credits.js?v=marble1"></script>
+</body></html>
