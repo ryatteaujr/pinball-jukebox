@@ -1,5 +1,5 @@
 const video=document.querySelector('video'), live=document.querySelector('#live');
-const audio=document.querySelector('audio'), transport=document.querySelector('#modelTransport');
+const audio=document.querySelector('audio'), dialog=document.querySelector('#stageView');
 const status=document.querySelector('#stageStatus');
 let loading,stage,selection=0;
 // A host that ignores byte ranges sends the entire file. Reuse that response
@@ -29,16 +29,25 @@ async function prepareFilm(player){
 }
 prepareFilm(video);
 function showMode(mode){
-  const model=mode==='model';
-  for(const button of document.querySelectorAll('[data-mode]')){
-    button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+  if(mode==='model'){
+    video.pause();
+    dialog.showModal();
+    live.querySelector('canvas').focus({preventScroll:true});
+  }else{
+    audio.pause();
+    stage?.visible(false);
+    dialog.close();
   }
-  video.hidden=model;live.hidden=!model;transport.hidden=!model;
-  if(model)video.pause();
-  else audio.pause();
-  stage?.visible(model);
-  if(!model)status.textContent='';
 }
+function returnToCredits(){
+  selectMode('film');
+  document.querySelector('[data-mode="model"]').focus({preventScroll:true});
+}
+document.querySelector('#backToCredits').addEventListener('click',returnToCredits);
+dialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  returnToCredits();
+});
 async function selectMode(mode){
   const request=++selection;
   showMode(mode);
@@ -49,10 +58,10 @@ async function selectMode(mode){
     stage=await loading;
     if(request!==selection)return;
     stage.visible(true);status.textContent='';
-    try{await audio.play()}catch{status.textContent='Use the audio controls to start the performance.'}
+    try{await audio.play()}catch{if(request===selection)status.textContent='Use the audio controls to start the performance.'}
   }catch{
     loading=null;
-    if(request===selection)status.textContent='The live model could not load. Try again or select Performance film.';
+    if(request===selection)status.textContent='The live model could not load. Return to Credits and try again.';
   }
 }
 for(const button of document.querySelectorAll('[data-mode]')){
