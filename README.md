@@ -47,6 +47,16 @@ Each marble drops through its catch funnel onto a shared sloping rail. A passing
 
 At approximately **7.7 s** in **Popcorn**, the robot pulls the red ball through a fixed arc on a bracket attached to the machine. The turntable swings about 34 degrees each way over 18 seconds. The right hand turns the chest-height crank once every two beats. A roller chain drives the lower pulley, and an inboard belt reduces the flywheel speed three to one at the shared song-wheel shaft. Per eight-beat phrase the crank makes four turns, the flywheel makes three, and the two pinned song wheels each make one. The left hand holds the clutch throughout and nudges it at phrase starts. The hammers recoil, the struck bars vibrate briefly, and the operator taps its heel with the toe planted. The mechanism and platter follow the audio clock through pauses and seeks.
 
+## Stage View
+
+Click the selected or playing song name below the jukebox title, or choose **3D View & Controls → Stage View → Open Stage View**. Use **Cabinet** or the song link to return. **V** and Xbox **View** switch between views. The music keeps its place. Switching songs gives the new cast its own camera. On short landscape screens, return to the cabinet for the title strips or use the arrow keys.
+
+For Popcorn, choose **Follow** before 0:04 to see the lever pull at 0:07.7. Choose **Lock view**, orbit, zoom or use a preset to take over. Reduced motion disables automatic camera movement. Try [the swing entrance](https://astromaticjukebox.com/?song=entertainer&t=42.39&view=stage), [banjo footwork](https://astromaticjukebox.com/?song=foggy&t=35&view=stage) and [the dogs’ last exchange](https://astromaticjukebox.com/?song=christmas&t=48&view=stage). Press Play after opening a link.
+
+The selectors use SONGS in audio.js. The internal name entertainer still selects B2. The credits page has a separate performance of The Entertainer. Historical audit screenshots may show older arrangements.
+
+Run python scripts/check_stage_view.py against the local default server for two accelerated playback passes in muted Edge. Screenshots are saved locally under `audit/2026-12-12/`.
+
 ## Controls
 
 A2 follows the banjo player through traveling steps and pivots timed to the recording. Drag, zoom or use the right stick to take manual control. The editable scene is in `models/foggy-banjo.blend`. To rebuild it, run `python scripts/build_foggy_cues.py` and run Blender with `--python scripts/build_foggy_player.py`. The picking and dance cues are estimated from the mixed recording.

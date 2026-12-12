@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {JukeboxAudio,SONGS} from './audio.js?v=timeline2';
+import {JukeboxAudio,SONGS} from './audio.js?v=stage12';
 import {loadBroomEnsemble,broomStageRadius} from './broom-ensemble.js?v=paired-pads2';
 import {createMachineStage} from './machine-stage.js';
 import {popcornCameraDistance} from './popcorn-stage.js';
@@ -41,27 +41,101 @@ function preparePerformer(id){
   loading.set(id,ready);
   return ready;
 }
-const machineStage=createMachineStage(load);
-const {platter,mixers}=machineStage;
+let machineStage,motionRig,placeShadows;
+const platter=new THREE.Group(),mixers=[];
 scene.add(platter);
-let motionRig,placeShadows;
-machineStage.ready.then(machine=>{
-  ({motionRig,placeShadows}=machine);
-  window.jukeboxMotion=motionRig;
-  window.jukeboxAssetStats=machine.stats;
-  window.jukeboxReady=true;
-  if(!loaders[audio.song.id])status.hidden=true;
-}).catch(error=>{status.textContent='3D models could not load. '+error.message;console.error(error)});
+function prepareAct({id}){
+  if(loaders[id])return preparePerformer(id);
+  if(motionRig)return null;
+  if(loading.has(id))return loading.get(id);
+  status.hidden=false;
+  status.textContent='Loading the robot and Marble Machine…';
+  machineStage=createMachineStage(load);
+  const ready=machineStage.ready.then(machine=>{
+    platter.add(machineStage.platter);
+    mixers.push(...machineStage.mixers);
+    ({motionRig,placeShadows}=machine);
+    window.jukeboxMotion=motionRig;
+    window.jukeboxAssetStats=machine.stats;
+    window.jukeboxReady=true;
+    if(audio.song.id===id)status.hidden=true;
+    return true;
+  }).catch(error=>{
+    if(audio.song.id===id){
+      status.hidden=false;
+      status.textContent='Machine unavailable. Press Play to retry.';
+    }
+    console.error(error);
+    return false;
+  }).finally(()=>loading.delete(id));
+  loading.set(id,ready);
+  return ready;
+}
 
 const viewAngles={front:-.80,side:1.65,rear:3.45};
 let yaw=viewAngles.front,pitch=.15,targetYaw=yaw,targetPitch=pitch,radius=6.85,dragging=false,lastPoint=null;
 let currentView='front';
-let tourEnabled=true;
-function takeCameraControl(){tourEnabled=false}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let tourEnabled=false,cabinet=null,zoom=1,followOffset=0;
+const songLink=$('#songLink');
+const stageButton=$('#stageButton'),follow=$('#follow');
+function showCamera(){
+  stageButton.textContent=cabinet?'Return to Cabinet':'Open Stage View';
+  songLink.title=cabinet?'Return to Cabinet':'Open Stage View';
+  songLink.href='?song='+audio.song.id+(cabinet?'':'&view=stage');
+  follow.hidden=!cabinet||!['popcorn','foggy'].includes(audio.song.id)||reduced.matches;
+  for(const b of [follow,$('#cameraTour')]){
+    b.setAttribute('aria-pressed',tourEnabled);
+    b.textContent=tourEnabled?'Lock view':'Follow';
+  }
+  $('#cameraTour').hidden=follow.hidden && (audio.song.id!=='foggy'||reduced.matches);
+  document.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===currentView;
+    b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+  });
+}
+function takeCameraControl(){
+  if(tourEnabled){tourEnabled=false;targetYaw=yaw;targetPitch=pitch;showCamera()}
+}
+function toggleFollow(){
+  if(tourEnabled)return takeCameraControl();
+  if(reduced.matches)return;
+  tourEnabled=true;zoom=1;followOffset=0;currentView='front';
+  targetPitch=audio.song.id==='foggy'?.13:.15;
+  showCamera();
+}
+function toggleStage(){
+  const controls=$('.cabinet-controls');
+  const fromMenu=controls.contains(document.activeElement);
+  controls.open=false;
+  $('.stage-menu').open=false;
+  if(cabinet){
+    ({yaw,pitch,targetYaw,targetPitch,radius,currentView,tourEnabled}=cabinet);
+    cabinet=null;
+  }else{
+    cabinet={yaw,pitch,targetYaw,targetPitch,radius,currentView,tourEnabled};
+    resetCamera();
+  }
+  zoom=1;followOffset=0;
+  document.body.classList.toggle('stage',!!cabinet);
+  showCamera();resize();
+  if(fromMenu || !cabinet && document.activeElement===$('#backToCabinet')){
+    (cabinet?$('#backToCabinet'):songLink).focus({preventScroll:true});
+  }
+}
+stageButton.onclick=toggleStage;
+$('#backToCabinet').onclick=toggleStage;
+songLink.onclick=event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  toggleStage();
+};
+follow.onclick=toggleFollow;
+reduced.onchange=()=>{takeCameraControl();if(cabinet)cabinet.tourEnabled=false;showCamera()};
 function setView(name){
   takeCameraControl();
   currentView=name;
-  const desiredYaw=loaders[audio.song.id]?(name==='front'?.04:viewAngles[name]):viewAngles[name]+platter.rotation.y;
+  const desiredYaw=loaders[audio.song.id]?(name==='front'?.04:viewAngles[name]):viewAngles[name]+(machineStage?.platter.rotation.y??0);
   targetYaw=yaw+Math.atan2(Math.sin(desiredYaw-yaw),Math.cos(desiredYaw-yaw));
   targetPitch=name==='front' ? .15 : .2;
   document.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===name;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
@@ -75,14 +149,17 @@ canvas.addEventListener('pointermove',e=>{if(!dragging||!document.hasFocus())ret
 for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{dragging=false;lastPoint=null});
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();takeCameraControl();
+  if(cabinet){zoom=THREE.MathUtils.clamp(zoom+Math.sign(e.deltaY)*.08,.68,1.55);return}
   const closest=audio.song.id==='entertainer'?5.6:6.5;
   radius=Math.max(closest,Math.min(11.5,radius+Math.sign(e.deltaY)*.35));
 },{passive:false});
 window.addEventListener('blur',()=>{dragging=false;lastPoint=null;gamepadFocus=false;targetYaw=yaw;targetPitch=pitch});
 window.addEventListener('focus',()=>{gamepadFocus=true});
 
+let lastPicture;
 let lastFrame=performance.now();
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,Math.floor(rect.width)),h=Math.max(1,Math.floor(rect.height));
+  lastPicture=null;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas);resize();
 const focus=new THREE.Vector3(0,1.46,0);
@@ -91,36 +168,64 @@ function animate(){
   const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
 
   pollGamepad(dt);
-  if(audio.song.id==='foggy'&&tourEnabled){
-    // Stay in front of the moving dancer while revealing the picking hand from both sides.
-    yaw=targetYaw=.12+.38*Math.sin(audio.currentTime*Math.PI*2/24);
+  const id=audio.song.id,time=audio.currentTime,popcorn=id==='popcorn';
+  if(tourEnabled){
+    if(id==='foggy')targetYaw=.12+.38*Math.sin(time*Math.PI*2/24);
+    if(popcorn){
+      const smooth=THREE.MathUtils.smoothstep;
+      const pull=smooth(time,4.4,7.2)*(1-smooth(time,8.5,11.8));
+      targetYaw=-.80+.22*pull;
+      followOffset=.16*pull;
+    }
   }
   yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);
-  const popcorn=audio.song.id==='popcorn';
+  const runoff=audio.element.ended && returnStarted!==null ? (now-returnStarted)/1000 : 0;
+  // Poll inputs even while the turntable is still. Allow the last marble and dog bows to finish.
+  const picture=[id,time,yaw.toFixed(5),pitch.toFixed(5),radius,zoom,followOffset,
+    broomDelayMs,performers.size,!!motionRig,!!cabinet,Math.min(runoff,6),audio.playing].join('|');
+  if(picture===lastPicture)return;
+  lastPicture=picture;
+  const aspect=camera.aspect;
   let distance=popcorn?popcornCameraDistance(camera,pitch,focus.y,radius):radius;
-  if(audio.song.id==='entertainer'){
-    // Allow room for both outside brooms in a narrow or side-on cabinet.
-    const tanH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect;
+  if(cabinet){
+    const [vertical,horizontal]={
+      popcorn:[7.28,6.95],foggy:[6.75,6.65],christmas:[6.85,9.65],entertainer:[6.15,10.55]
+    }[id];
+    distance=Math.max(vertical,horizontal/aspect)*zoom-followOffset;
+  }else if(id==='entertainer'){
+    const tanH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect;
     distance=Math.max(distance,broomStageRadius*Math.hypot(1,1/(.92*tanH))+.15);
-  }
+  }else if(id==='christmas')distance=Math.max(distance,9.55/aspect);
   const h=distance*Math.sin(pitch),flat=distance*Math.cos(pitch);
   camera.position.set(Math.sin(yaw)*flat,focus.y+h,Math.cos(yaw)*flat);camera.lookAt(focus);
+  // Align the front lip of the turntable with the photographed nickel shelf.
+  const depth={popcorn:1.94,entertainer:2.04,christmas:1.93,foggy:1.65}[id];
+  const lip=(focus.y*Math.cos(pitch)+depth*Math.sin(pitch))/
+    ((distance+focus.y*Math.sin(pitch)-depth*Math.cos(pitch))*Math.tan(camera.fov*Math.PI/360));
+  const shift=cabinet?THREE.MathUtils.clamp(.92-lip,-.24,0):THREE.MathUtils.clamp(.89-lip,-.09,.43);
+  if(camera.projectionMatrix.elements[9]!==shift){
+    camera.projectionMatrix.elements[9]=shift;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  }
   const active=audio.playing;
   const modelSong=Boolean(loaders[audio.song.id]);
   platter.visible=!modelSong;
-  machineStage.positionDeck(popcorn);
+  if(popcorn)machineStage?.positionDeck(true);
   key.shadow.intensity=popcorn?.68:1;
   key.shadow.normalBias=popcorn?.008:0;
-  const runoff=audio.element.ended && returnStarted!==null ? (now-returnStarted)/1000 : 0;
   for(const [id,performer] of performers){
     performer.group.visible=id===audio.song.id;
     if(performer.group.visible){
       const delay=id==='entertainer'?broomDelayMs/1000:0;
-      performer.at(Math.max(0,audio.currentTime-delay+(id==='christmas'?runoff:0)));
+      // A positive output delay can put the final slam beyond the audio endpoint.
+      const tail=id==='christmas'?runoff:Math.min(runoff,Math.max(0,delay));
+      performer.at(Math.max(0,time-delay+tail));
     }
   }
-  motionRig?.restorePose();
-  machineStage.sampleClips(popcorn,audio.currentTime,dt,active&&!modelSong);
+  if(popcorn && motionRig){
+    motionRig.restorePose();
+    machineStage.sampleClips(true,time,dt,active);
+  }
   if(!modelSong)motionRig?.update({dt,active,time:audio.currentTime,runoff,songId:audio.song.id});
   if(!modelSong)placeShadows?.(popcorn);
   // The performance is driven by the Blender clips. Avoid independent body
@@ -147,7 +252,8 @@ delaySlider.addEventListener('input',()=>{
   try{localStorage.setItem('jukebox-broom-delay-ms',String(broomDelayMs));}catch{}
 });
 let selected=0;
-const audio=new JukeboxAudio(updateUI,song=>song.id==='entertainer'?preparePerformer(song.id):null);
+const previewParams=new URLSearchParams(location.search);
+const audio=new JukeboxAudio(updateUI,prepareAct,previewParams.get('song'));
 const seekBar=$('#seek'),seekHint=$('#seekHint'),timeReadout=$('#timeReadout');
 let scrubbing=false,resumeSong=null;
 function clockLabel(seconds){
@@ -189,32 +295,31 @@ seekBar.addEventListener('keydown',event=>{
   if(event.key in targets){event.preventDefault();audio.seek(targets[event.key])}
 });
 let returnStarted=null;
-audio.element.addEventListener('loadstart',()=>{
-  tourEnabled=true;
+function resetCamera(){
+  tourEnabled=audio.song.id==='foggy'&&!reduced.matches;
+  currentView='front';
   yaw=targetYaw=viewAngles.front;pitch=targetPitch=.15;radius=6.85;
+  focus.set(0,1.46,0);
   if(audio.song.id==='entertainer'){
-    yaw=targetYaw=.02;pitch=targetPitch=.24;radius=6.1;
-    focus.set(0,.94,0);
+    yaw=targetYaw=.02;pitch=targetPitch=.24;radius=6.1;focus.y=.94;
   }else if(audio.song.id==='christmas'){
-    yaw=targetYaw=.04;pitch=targetPitch=.22;
-    focus.set(0,1.30,0);
+    yaw=targetYaw=.04;pitch=targetPitch=.22;focus.y=1.30;
   }else if(audio.song.id==='foggy'){
-    yaw=targetYaw=.12;pitch=targetPitch=.13;
-    focus.set(0,1.56,0);
-  }else if(audio.song.id==='popcorn')focus.set(0,1.46,0);
-  else focus.set(-.22,1.8,0);
-});
-audio.element.addEventListener('seeking',()=>{
-  if(!loaders[audio.song.id] && audio.currentTime<5.08){
-    yaw=targetYaw=viewAngles.front;pitch=targetPitch=.15;radius=6.85;
+    yaw=targetYaw=.12;pitch=targetPitch=.13;focus.y=1.56;
   }
-});
-document.querySelector('#cameraTour').addEventListener('click',()=>{tourEnabled=true});
+}
+$('#cameraTour').onclick=toggleFollow;
 audio.element.addEventListener('ended',()=>{returnStarted=performance.now()});
 for(const event of ['play','seeking','loadstart']){
   audio.element.addEventListener(event,()=>{returnStarted=null});
 }
+let currentRequest;
 function updateUI(){
+  if(currentRequest!==audio.fetchController){
+    currentRequest=audio.fetchController;
+    prepareSelection();
+  }
+  document.body.classList.toggle('starting',!!audio.starting);
   const song=audio.song;selected=SONGS.findIndex(s=>s.id===song.id);
   $('#broomTiming').hidden=song.id!=='entertainer';
   $('#nowPlaying').textContent=song.title;
@@ -226,20 +331,32 @@ function updateUI(){
   document.querySelectorAll('.song-slot').forEach(b=>{const on=b.dataset.song===song.id;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
 }
 function selectIndex(i){audio.select(SONGS[(i+SONGS.length)%SONGS.length].id)}
-document.querySelectorAll('.song-slot').forEach(b=>b.addEventListener('click',()=>audio.select(b.dataset.song)));
-audio.element.addEventListener('loadstart',()=>{
+for(const song of SONGS){
+  const button=document.createElement('button');
+  button.className='song-slot';button.dataset.song=song.id;
+  button.innerHTML='<span class="slot-label"><b></b><em></em></span><span class="bulbs"></span>';
+  button.querySelector('b').textContent=song.code;
+  button.querySelector('em').textContent=song.title;
+  button.onclick=()=>audio.select(song.id);
+  $('.song-rack').append(button);
+}
+function prepareSelection(){
+  returnStarted=null;resumeSong=null;
+  resetCamera();zoom=1;followOffset=0;
+  if(cabinet)cabinet={yaw,pitch,targetYaw,targetPitch,radius,currentView,tourEnabled};
+  showCamera();
   const id=audio.song.id;
-  if(loaders[id]){
-    status.hidden=performers.has(id);
-    if(!status.hidden)status.textContent={entertainer:'Loading the broom ensemble…',christmas:'Loading the robot trio…',foggy:'Loading the banjo player…'}[id];
-    preparePerformer(id);
-  }else if(motionRig)status.hidden=true;
-});
+  status.hidden=id==='popcorn'?!!motionRig:performers.has(id);
+  if(!status.hidden)status.textContent='Loading '+audio.song.title+'…';
+  prepareAct(audio.song);
+}
 $('#playButton').addEventListener('click',()=>audio.toggle());
 volume.addEventListener('input',()=>audio.setVolume(Number(volume.value)/100));
 window.addEventListener('keydown',e=>{
+  if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){toggleStage();return}
   if(e.target instanceof HTMLInputElement)return;
-  if(e.code==='Space'){e.preventDefault();audio.toggle()}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)audio.toggle()}
+
   else if(e.key==='ArrowRight'){e.preventDefault();selectIndex(selected+1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();selectIndex(selected-1)}
   else if(e.key==='Escape')audio.stop();
@@ -261,16 +378,14 @@ function pollGamepad(dt){
   const pressed=pad.buttons.map(b=>b.pressed);
   const just=i=>pressed[i]&&!previousButtons[i];
   if(just(0))audio.toggle();if(just(1))audio.stop();if(just(2))selectIndex(selected+1);
+  if(just(8))toggleStage();
   if(just(3))setView(currentView==='front'?'side':currentView==='side'?'rear':'front');
   previousButtons=pressed;
 }
 window.addEventListener('gamepadconnected',()=>{$('#gamepadStatus').textContent='Controller: connected'});
 window.addEventListener('gamepaddisconnected',()=>{previousButtons=[];stickLatched=false;$('#gamepadStatus').textContent='Controller: waiting'});
-const previewParams=new URLSearchParams(location.search);
-const previewSong=SONGS.find(song=>song.id===previewParams.get('song'));
-if(previewSong){
-  audio.select(previewSong.id);
-  if(previewParams.has('t'))audio.seek(Number(previewParams.get('t')));
-}
-updateUI();animate();
-window.jukebox={audio,setView,selectIndex,scene,camera,mixers};
+updateUI();
+if(previewParams.has('t'))audio.seek(Number(previewParams.get('t')));
+if(previewParams.get('view')==='stage')toggleStage();
+animate();
+window.jukebox={audio,setView,selectIndex,scene,camera,mixers,renderer};

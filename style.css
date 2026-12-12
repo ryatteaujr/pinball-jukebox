@@ -208,3 +208,89 @@ button:focus-visible, summary:focus-visible, input:focus-visible {
 }
 .cabinet-credits:hover {background:#4b3030}
 .cabinet-credits:focus-visible {outline:3px solid #80ebed}
+
+#songLink {
+  color:#ffebc9;
+  text-decoration:underline;
+  text-decoration-color:#d8af79;
+  text-underline-offset: .18em;
+}
+#songLink:hover {color:#fff;text-decoration-color:currentColor}
+#songLink:focus-visible {outline:3px solid #80ebed;outline-offset:3px}
+.stage-menu {margin-bottom:12px}
+.stage-menu summary {list-style:revert;text-align:left;color:#ffdfaa;border-radius:6px}
+.stage-menu summary::-webkit-details-marker {display:inline}
+.stage-menu .view-buttons {margin-top:8px;flex-wrap:wrap}
+body:not(.stage) .stage-tools {display:none}
+.stage-tools {
+  position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;z-index:4;
+}
+.stage-tools button {
+  font:600 13px Inter,sans-serif;color:#ffedc3;background:linear-gradient(#702e29,#411916);
+  border:1px solid #dfbd84;box-shadow:inset 0 0 0 2px #331513,0 2px 6px #0007;
+  min-height:36px;border-radius:20px;padding:0 16px;white-space:nowrap;
+}
+.stage-tools button:hover,.stage-tools button[aria-pressed=true]{color:#321710;background:#edcf9d}
+.song-slot.selected {border-color:#b5672c;box-shadow:inset 0 0 0 1px #fff3c8,0 0 7px #f2ad5377}
+.playing .selected .bulbs,.starting .play-button {background:#ffbf59;box-shadow:0 0 10px #ffbe4e}
+#seek::-webkit-slider-thumb {opacity:1}
+.dome-glass {background:radial-gradient(ellipse 40% 5% at 50% 91%,#1e100965,transparent);z-index:0}
+#viewport {z-index:1}
+.model-status {z-index:2}
+.stage .experience {padding:0;min-height:0;background:#151819}
+.stage .showcase {
+  width:100%;height:100svh;aspect-ratio:auto;grid-template-rows:minmax(0,1fr) 82px 104px;
+  background:radial-gradient(ellipse at 50% 48%,#475655,#202a2b 53%,#101416 92%);
+}
+.stage .cabinet-band {mask:none;background-image:none}
+.stage .dome {margin-top:52px}
+.stage #viewport {inset:0;width:100%;height:100%;border-radius:0}
+.stage .dome-glass,.stage .speaker {display:none}
+.stage .selector-deck,.stage .fascia {
+  background:linear-gradient(90deg,#301310,#621f1d 50%,#301310);
+  border-top:3px ridge #c2a781;
+}
+.stage .song-rack,.stage .front-face {inset:9% 4%;max-width:1000px;margin:auto}
+.stage .title-block h1 {font-size:clamp(18px,2.2vw,32px)}
+.stage .slot-label em {font-size:clamp(13px,1.4vw,20px)}
+.stage .play-button {width:46px}
+.stage #seek {height:26px}
+@media(max-width:700px){
+  .stage-tools button {padding:0 12px;min-height:40px}
+  .stage .cabinet-credits {display:none}
+  .stage .stage-tools {left:8px;transform:none}
+  .slot-label em {font-size:clamp(13px,3.6vw,17px)}
+  .slot-label b {font-size:10px;color:#593620}
+  .stage .showcase {grid-template-rows:minmax(0,1fr) 114px 106px}
+  .stage .song-rack {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:4px}
+  .stage .title-block p {font-size:12px}
+  .stage #viewport {height:min(100%,105vw);top:50%;transform:translateY(-50%)}
+}
+@media(max-width:360px){
+  .cabinet-controls summary {padding:8px;font-size:11px}
+}
+@media(max-height:460px) and (orientation:landscape){
+  .stage .showcase {grid-template-rows:minmax(0,1fr) 66px}
+  .stage .selector-deck,.stage .title-block h1 {display:none}
+  .stage .front-face {grid-template-columns:1fr auto 1.6fr;grid-template-rows:1fr}
+  .stage .timeline {grid-column:3}
+  .stage .dome {margin-top:0}
+  .stage .stage-tools {left:10px;top:54px;transform:none;flex-direction:column}
+  .stage #viewport {height:100%}
+  .stage .volume-shell {display:none}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .song-rack {grid-template-rows:repeat(2,minmax(0,1fr))}
+  .slot-label em {font-size:clamp(12px,3.35vw,17px)}
+  .slot-label {gap:3px}
+}
+@media(max-height:460px) and (orientation:landscape){
+  body:not(.stage) .experience {min-height:100svh}
+  body:not(.stage) .showcase {width:min(100%,134svh)}
+  body:not(.stage) .front-face {inset:8% 14%}
+  body:not(.stage) .title-block h1 {font-size:16px}
+  body:not(.stage) .slot-label {gap:2px}
+  body:not(.stage) .slot-label em {font-size:11px}
+  body:not(.stage) .volume-shell {display:none}
+}

@@ -13,11 +13,11 @@ export const SONGS = [
 ].map(song=>({subtitle:'Six-instrument cover · local MP3',detail:`${song.title} — six-instrument cover from your supplied ZIP.`,...song}));
 
 export class JukeboxAudio {
-  constructor(onChange=()=>{},beforePlay=()=>null) {
+  constructor(onChange=()=>{},beforePlay=()=>null,initialId) {
     this.onChange=onChange;
     this.beforePlay=beforePlay;
     this.starting=null;
-    this.song=SONGS[0];
+    this.song=SONGS.find(song=>song.id===initialId)??SONGS[0];
     this.playing=false;
     this.volume=.68;
     this.error='';
@@ -85,12 +85,13 @@ export class JukeboxAudio {
   async play(){
     if(this.playing||this.starting)return;
     const request={};
+    if(this.error && (!this.objectURL || this.element.error))this.loadTrack();
     this.starting=request;
     this.error='';
+    this.onChange();
     try{
       const ready=this.beforePlay(this.song);
       if(ready){
-        this.onChange();
         if(!await ready||this.starting!==request)return;
       }
       if(!await this.ready||this.starting!==request)return;

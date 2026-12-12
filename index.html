@@ -6,32 +6,32 @@
   <meta name="theme-color" content="#111216">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>Astro-Matic Jukebox · Robot & Marble Machine</title>
-  <link rel="stylesheet" href="./style.css?v=credits1">
+  <link rel="stylesheet" href="./style.css?v=stageMenu1">
   <script type="importmap">
     {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}
   </script>
 </head>
 <body>
   <main class="experience">
+    <div class="stage-tools">
+      <button id="backToCabinet" type="button" aria-keyshortcuts="V">Cabinet</button>
+      <button id="follow" type="button" aria-pressed="false" hidden>Follow</button>
+    </div>
     <section class="showcase" aria-label="Astro-Matic Jukebox with robot and Marble Machine">
       <div class="cabinet-band dome">
-        <canvas id="viewport" aria-label="Drag to rotate the 3D robot and Marble Machine"></canvas>
+        <canvas id="viewport" aria-label="Drag to rotate the performance"></canvas>
         <div class="dome-glass" aria-hidden="true"></div>
         <div id="modelStatus" class="model-status" role="status">Loading the robot and Marble Machine…</div>
       </div>
       <div class="cabinet-band selector-deck">
       <div class="song-rack" role="group" aria-label="Choose a song">
-        <button class="song-slot selected" data-song="popcorn" aria-pressed="true"><span class="slot-label"><b>A1</b> <em>Popcorn</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="foggy" aria-pressed="false"><span class="slot-label"><b>A2</b> <em>Foggy Mountain Breakdown</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="christmas" aria-pressed="false"><span class="slot-label"><b>B1</b> <em>Linus and Lucy</em></span><span class="bulbs"></span></button>
-        <button class="song-slot" data-song="entertainer" aria-pressed="false"><span class="slot-label"><b>B2</b> <em>Sing, Sing, Sing</em></span><span class="bulbs"></span></button>
       </div>
       </div>
       <div class="cabinet-band fascia">
       <div class="front-face">
         <div class="title-block">
           <h1>Astro-Matic Jukebox</h1>
-          <p><span id="playStatus">Selected</span> · <span id="nowPlaying">Popcorn</span></p>
+          <p><a id="songLink" href="?song=popcorn&amp;view=stage" title="Open Stage View"><span id="playStatus">Selected</span> · <span id="nowPlaying">Popcorn</span></a></p>
           <small id="sectionLabel" role="status"></small>
         </div>
         <div class="transport">
@@ -50,6 +50,14 @@
       <details class="cabinet-controls">
         <summary>3D View &amp; Controls</summary>
         <div class="cabinet-controls-content">
+          <details class="stage-menu">
+            <summary>Stage View</summary>
+            <div class="view-buttons">
+              <button id="stageButton" type="button" aria-keyshortcuts="V">Open Stage View</button>
+              <button id="cameraTour" type="button">Follow</button>
+            </div>
+            <p>Click the song name, press V or use Xbox View to switch views. Choose Follow for the Popcorn lever or banjo player.</p>
+          </details>
           <div class="view-buttons" role="group" aria-label="Camera view">
             <button data-view="front" class="active" aria-pressed="true">Front</button>
             <button data-view="side" aria-pressed="false">Side</button>
@@ -63,13 +71,11 @@
           <p id="songDetails">Popcorn — six-instrument cover from your supplied ZIP.</p>
           <p>Keyboard: ←/→ songs, Space play/pause, F/S/R views. Xbox: left stick songs, right stick view, A play/pause, X next, Y view, B stop.</p>
           <p id="gamepadStatus">Controller: waiting</p>
-          <div class="view-buttons"><button id="cameraTour" type="button">Resume movie tour</button></div>
-          <p>A2 follows the banjo player across the stage. Drag or choose a view to take control.</p>
           <p><a href="./credits.html" style="color:inherit">Model, music &amp; software credits</a></p>
           <p><a href="./share/instagram/Astro-Matic-Instagram-Reel.mp4" style="color:inherit">Watch the 18-second jukebox teaser</a></p>
         </div>
       </details>
   </main>
-  <script type="module" src="./app.js?v=paired-pads2"></script>
+  <script type="module" src="./app.js?v=stageMenu1"></script>
 </body>
 </html>
